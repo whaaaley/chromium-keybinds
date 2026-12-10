@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "chromium-keybinds",
+  "version": "0.1.0",
+  "description": "Keyboard shortcuts that move a tab into a new window and back into the primary window",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "commands": {
+    "pop-out": {
+      "suggested_key": { "default": "Ctrl+Shift+E" },
+      "description": "Move tab to a new window"
+    },
+    "merge-back": {
+      "suggested_key": { "default": "Ctrl+Shift+K" },
+      "description": "Move tab back to the primary window"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# The saga chapters run this in two phases: lint runs vp check for format, lint and types, test builds dist/ and runs the unit and end-to-end tests.
+set -euo pipefail
+
+case "${1:-}" in
+  lint)
+    vp check --deny-warnings --continue-on-error
+    ;;
+  test)
+    vp run build
+    vp run test
+    ;;
+  *)
+    echo "usage: scripts/check lint|test" >&2
+    exit 2
+    ;;
+esac

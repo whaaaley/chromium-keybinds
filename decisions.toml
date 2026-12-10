@@ -1,0 +1,88 @@
+version = 2
+unclaimed = []
+ignore = [".git/**", "node_modules/**", "dist/**", ".saga/**", "chapters/**", "sagas/**", "PLAN.md", "TODO.md"]
+
+[keys]
+"extension.manifest_version" = { scope = "project", values = [3] }
+"code.language" = { scope = "project", values = ["typescript", "javascript"] }
+"test.runner" = { scope = "project", values = ["vite-plus/test", "vitest", "playwright-test"] }
+
+[[decision]]
+id = "D-0001"
+title = "Write the extension in TypeScript"
+files = ["src/**"]
+decided_by = "Claude (chromium-keybinds session)"
+date = 2026-12-10
+rules = [{ key = "code.language", op = "=", value = "typescript" }]
+body = """
+The user asked for TypeScript. Chrome's API types come from @types/chrome, so a wrong call fails vp check rather than at run time.
+Plain JavaScript was rejected for the same reason.
+"""
+
+[[decision]]
+id = "D-0002"
+title = "Build and test with Vite+, end-to-end tests through Playwright's library"
+files = ["package.json", "vite.config.ts", "src/**/*.test.ts", "tests/**/*.test.ts"]
+decided_by = "Claude (chromium-keybinds session)"
+date = 2026-12-10
+rules = [{ key = "test.runner", op = "=", value = "vite-plus/test" }]
+claims = [{ op = "not contains", value = "from 'vitest'" }]
+body = """
+The workspace runs every task through Vite+ and imports Vitest from vite-plus/test, never a separate vitest.
+The user asked for Vitest with Playwright. Vitest's browser mode runs tests in a page, where chrome.tabs and chrome.windows do not exist, so the end-to-end tests run under vite-plus/test in Node and use Playwright's library to launch Chromium with the extension loaded, calling the moves inside its service worker.
+Rejected: Vitest browser mode, which cannot reach the extension APIs; and a separate @playwright/test suite, a second runner beside vite-plus/test.
+"""
+
+[[decision]]
+id = "D-0003"
+title = "Ship a Manifest V3 extension"
+files = ["public/manifest.json"]
+decided_by = "Claude (chromium-keybinds session)"
+date = 2026-12-10
+rules = [{ key = "extension.manifest_version", op = "=", value = 3 }]
+claims = [{ op = "contains", value = "\"manifest_version\": 3" }]
+body = """
+Chromium no longer loads Manifest V2 extensions, so the extension uses V3 with a service worker as its background.
+"""
+
+[[decision]]
+id = "D-0004"
+title = "Default to Ctrl+Shift+E and Ctrl+Shift+K"
+files = ["public/manifest.json"]
+decided_by = "Dustin"
+date = 2026-12-10
+claims = [
+  { op = "contains", value = "\"default\": \"Ctrl+Shift+E\"" },
+  { op = "contains", value = "\"default\": \"Ctrl+Shift+K\"" },
+]
+body = """
+The user chose these from a list of free pairs: Ctrl+Shift+E ejects the tab into a new window, and Ctrl+Shift+K keeps it, moving it back into the primary window.
+Ctrl rather than Alt, since Alt is sway's mod key and these are application shortcuts.
+Checked free of every binding in ~/.config/sway/config, which binds only Ctrl+H, Ctrl+L and their Shift forms; of Chromium's default shortcuts; and of GTK's Ctrl+Shift+U Unicode input.
+Rejected: Ctrl+Shift+X and Y, which the user found poor picks; Ctrl+Shift+Up and Down and Ctrl+Shift+Period and Comma, offered beside these; Alt+Shift combinations, beside sway's Alt bindings; Ctrl+Shift+N, M, O, B, T, W, Q, J, I, C, A, R, D, V, G and Delete, all Chromium defaults.
+Users change either at chrome://extensions/shortcuts.
+"""
+
+[[decision]]
+id = "D-0005"
+title = "The primary window is the oldest open normal window"
+files = ["src/tabs.ts"]
+decided_by = "Claude (chromium-keybinds session)"
+date = 2026-12-10
+claims = [{ op = "contains", value = "windowTypes: ['normal']" }]
+body = """
+Chromium numbers windows in the order it opens them, so the lowest window id among the open normal windows is the oldest, the one the user opened first.
+Only normal windows count, so popups, app windows and devtools are never the target, and only windows of the tab's own incognito state, since Chromium refuses a move across them.
+Rejected: the last focused other window, which changes as the user works and so moves tabs somewhere unpredictable.
+"""
+
+[[decision]]
+id = "D-0006"
+title = "Copyright Dustin Dowell under the MIT License"
+files = ["LICENSE", "README.md"]
+decided_by = "Dustin"
+date = 2026-12-10
+claims = [{ op = "contains", value = "Dustin Dowell" }]
+body = """
+The user chose Dustin Dowell as the copyright holder when asked, since chromium-keybinds is a personal project on the whaaaley GitHub account, overriding the workspace default of Onclick LLC.
+"""
