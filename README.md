@@ -83,4 +83,4 @@ Nothing has been proposed and declined yet.
 
 ## License
 
-chromium-keybinds is released under the MIT License, copyright 2026 Dustin Dowell. The full license text is in [LICENSE](LICENSE).
+chromium-keybinds is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.
